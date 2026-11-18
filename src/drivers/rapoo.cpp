@@ -76,15 +76,15 @@ void PollRapoo(PollContext& ctx) {
             DeviceStatus s;
             s.key = L"rapoo:" + Hex4(identity);
             s.name = model ? model->name : HidProduct(*c);
-            if (s.name.empty() || s.name == L"Rapoo Gaming Device") s.name = L"Rapoo wireless mouse";
+            if (s.name.empty() || s.name == L"Rapoo Gaming Device") s.name = L"Rapoo 无线鼠标";
             s.kind = DeviceKind::Mouse;
             if (battery.connection == Rapoo::Connection::Cable ||
                 (battery.connection == Rapoo::Connection::Unknown && model && pid == model->cable))
-                s.via = L"USB cable";
+                s.via = L"USB 线缆";
             else if (battery.connection == Rapoo::Connection::Bluetooth)
-                s.via = L"Bluetooth";
+                s.via = L"蓝牙";
             else
-                s.via = L"2.4 GHz receiver";
+                s.via = L"2.4G 接收器";
             s.percent = battery.percent;
             s.charging = battery.charging;
             s.graceSec = 1800;  // existing UI keeps the last reading, dimmed, while the mouse sleeps
@@ -97,7 +97,7 @@ void PollRapoo(PollContext& ctx) {
             });
             if (existing == ctx.out.end()) ctx.Add(s, vid, pid);
             else {
-                if (s.via == L"USB cable") {
+                if (s.via == L"USB 线缆") {
                     int receiverPercent = existing->percent;
                     *existing = s;
                     if (existing->percent < 0) existing->percent = receiverPercent;

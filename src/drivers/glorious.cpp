@@ -133,10 +133,10 @@ void PollGlorious(PollContext& ctx) {
                     s.kind = DeviceKind::Mouse;
                 } else {
                     s.name = HidProduct(*c);
-                    if (s.name.empty()) s.name = L"Wireless device";
+                    if (s.name.empty()) s.name = L"无线设备";
                     s.kind = SinowealthKind(ctx.colls, vid, pid, s.name);
                 }
-                s.via = v.isCable(pid) ? L"USB cable" : L"2.4 GHz receiver";
+                s.via = v.isCable(pid) ? L"USB 线缆" : L"2.4G 接收器";
                 s.charging = v.isCable(pid) || r[7] == 0x01;
                 if (r[1] == 0xA1 && r[8] <= 100) s.percent = Clamp100(r[8] ? r[8] : 1);
                 else s.asleep = true;

@@ -24,7 +24,7 @@ DeviceStatus Base(USHORT pid, const wchar_t* name) {
     s.key = L"hyperx:" + Hex4(pid);
     s.name = name;
     s.kind = DeviceKind::Headset;
-    s.via = L"2.4 GHz receiver";
+    s.via = L"2.4G 接收器";
     return s;
 }
 

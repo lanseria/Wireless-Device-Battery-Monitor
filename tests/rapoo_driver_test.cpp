@@ -59,7 +59,7 @@ int main() {
     PollRapoo(ctx);
     assert(ctx.out.size() == 1 && ctx.out[0].key == L"rapoo:4617");
     assert(ctx.out[0].percent == 27 && ctx.out[0].charging);
-    assert(ctx.out[0].via == L"USB cable" && ctx.out[0].kind == DeviceKind::Mouse);
+    assert(ctx.out[0].via == L"USB 线缆" && ctx.out[0].kind == DeviceKind::Mouse);
     assert(ctx.out[0].graceSec == 1800);
     assert(ctx.IsClaimed(0x24AE, 0x1417) && ctx.IsClaimed(0x24AE, 0x4617));
     auto stableKey = ctx.out[0].key;
@@ -70,7 +70,7 @@ int main() {
     PollRapoo(ctx);
     assert(ctx.out.size() == 1 && ctx.out[0].key == stableKey);
     assert(!ctx.out[0].charging && ctx.out[0].percent == 25);
-    assert(ctx.out[0].via == L"2.4 GHz receiver");
+    assert(ctx.out[0].via == L"2.4G 接收器");
 
     ctx = {};
     ctx.colls = { receiver };
@@ -85,7 +85,7 @@ int main() {
     PollRapoo(ctx);
     assert(ctx.out.size() == 1 && ctx.out[0].key == L"rapoo:4415");
     assert(ctx.out[0].charging && ctx.out[0].percent == 37);
-    assert(ctx.out[0].via == L"USB cable");
+    assert(ctx.out[0].via == L"USB 线缆");
 
     // A cable-only unknown level stays unknown; a later receiver reading can fill it without
     // clearing the cable's charging state.
@@ -98,7 +98,7 @@ int main() {
     reports = { { L"legacy", { { 0xBB, 0xB0, 0x81, 0x20, 3, 1, 37 } } } };
     PollRapoo(ctx);
     assert(ctx.out.size() == 1 && ctx.out[0].charging && ctx.out[0].percent == 37);
-    assert(ctx.out[0].via == L"USB cable");
+    assert(ctx.out[0].via == L"USB 线缆");
 
     // The same marker does not select legacy semantics on a modern Nordic collection.
     ctx = {};
@@ -115,7 +115,7 @@ int main() {
     unknownModel[14] = 0;
     reports = { { L"new-model", { unknownModel } } };
     PollRapoo(ctx);
-    assert(ctx.out.size() == 1 && ctx.out[0].name == L"Rapoo wireless mouse");
+    assert(ctx.out.size() == 1 && ctx.out[0].name == L"Rapoo 无线鼠标");
     assert(ctx.out[0].key == L"rapoo:7ABC" && ctx.out[0].percent == 62);
 
     opens = 0;

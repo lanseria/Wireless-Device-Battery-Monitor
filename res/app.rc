@@ -1,5 +1,7 @@
 #include <winver.h>
 
+#pragma code_page(65001)
+
 1 ICON "app.ico"
 1 24 "app.manifest"
 
@@ -11,10 +13,10 @@ FILETYPE VFT_APP
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
-    BLOCK "040904B0"
+    BLOCK "080404B0"
     BEGIN
-      VALUE "FileDescription", "Wireless Battery"
-      VALUE "ProductName", "Wireless Battery"
+      VALUE "FileDescription", "无线电池 (Wireless Battery)"
+      VALUE "ProductName", "无线电池"
       VALUE "FileVersion", "1.0.0"
       VALUE "ProductVersion", "1.0.0"
       VALUE "OriginalFilename", "WirelessBattery.exe"
@@ -22,6 +24,6 @@ BEGIN
   END
   BLOCK "VarFileInfo"
   BEGIN
-    VALUE "Translation", 0x409, 1200
+    VALUE "Translation", 0x804, 1200
   END
 END

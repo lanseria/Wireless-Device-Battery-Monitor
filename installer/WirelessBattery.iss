@@ -1,4 +1,4 @@
-; Inno Setup script for Wireless Battery (https://jrsoftware.org/isinfo.php).
+﻿; Inno Setup script for Wireless Battery (https://jrsoftware.org/isinfo.php).
 ; Per-user install by default: no administrator rights needed, installs to %LOCALAPPDATA%\Programs.
 ; Setup also offers "Install for all users" (Program Files, needs administrator rights).
 ; Build with installer\build-installer.ps1 (or: ISCC /DAppVersion=1.2.3 installer\WirelessBattery.iss).
@@ -10,9 +10,9 @@
 
 [Setup]
 AppId={{7E0B5C2A-3F4D-4C8E-9B61-2D5A8F1C4E93}
-AppName=Wireless Battery
+AppName=无线电池
 AppVersion={#AppVersion}
-AppVerName=Wireless Battery {#AppVersion}
+AppVerName=无线电池 {#AppVersion}
 AppPublisher=Wireless Battery contributors
 DefaultDirName={autopf}\Wireless Battery
 DisableProgramGroupPage=yes
@@ -26,14 +26,14 @@ OutputDir={#Root}\dist
 OutputBaseFilename=WirelessBattery-Setup-{#AppVersion}
 SetupIconFile={#Root}\res\app.ico
 UninstallDisplayIcon={app}\WirelessBattery.exe
-UninstallDisplayName=Wireless Battery
+UninstallDisplayName=无线电池
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 CloseApplications=no
 
 [Tasks]
-Name: "autostart"; Description: "Start Wireless Battery when I sign in to Windows"
+Name: "autostart"; Description: "登录 Windows 时自动启动无线电池"
 
 [Files]
 Source: "{#Root}\WirelessBattery.exe"; DestDir: "{app}"; Flags: ignoreversion
@@ -42,10 +42,10 @@ Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ign
 Source: "{#Root}\installer\THIRD_PARTY_NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\Wireless Battery"; Filename: "{app}\WirelessBattery.exe"
+Name: "{autoprograms}\无线电池"; Filename: "{app}\WirelessBattery.exe"
 
 [Run]
-Filename: "{app}\WirelessBattery.exe"; Description: "Start Wireless Battery now"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\WirelessBattery.exe"; Description: "立即启动无线电池"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 Filename: "{app}\WirelessBattery.exe"; Parameters: "--quit"; Flags: runhidden waituntilterminated; RunOnceId: "QuitApp"
@@ -115,13 +115,13 @@ begin
   if (CurPageID = wpSelectDir) and not WizardSilent() and not CanWriteTo(WizardDirValue()) then
   begin
     if IsAdminInstallMode() then
-      MsgBox('Setup cannot create or write to this folder:' + #13#10 + WizardDirValue() + #13#10#13#10 +
-        'Please choose a different folder.', mbError, MB_OK)
+      MsgBox('安装程序无法创建或写入此文件夹：' + #13#10 + WizardDirValue() + #13#10#13#10 +
+        '请选择其他文件夹。', mbError, MB_OK)
     else
-      MsgBox('Your account cannot create or write to this folder without administrator rights:' + #13#10 +
+      MsgBox('当前账户没有管理员权限，无法创建或写入此文件夹：' + #13#10 +
         WizardDirValue() + #13#10#13#10 +
-        'Choose a folder you own (the default one always works), or close Setup, run it again and ' +
-        'pick "Install for all users".', mbError, MB_OK);
+        '请选择你拥有权限的文件夹（默认文件夹始终可用）；或关闭安装程序后重新运行，' +
+        '并选择“为所有用户安装”。', mbError, MB_OK);
     Result := False;
   end;
 end;

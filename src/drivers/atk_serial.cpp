@@ -113,7 +113,7 @@ void PollAtkSerial(PollContext& ctx) {
         s.key = L"atk-serial:" + Hex4(p.pid);
         s.name = L"ATK N9 Pro";
         s.kind = DeviceKind::Headset;
-        s.via = p.pid == 0x11CA ? L"USB cable" : L"2.4 GHz receiver";
+        s.via = p.pid == 0x11CA ? L"USB 线缆" : L"2.4G 接收器";
         s.connected = data[1] == 1;
         if (s.connected && port.Command(0x00, 0x03, data)) {
             s.percent = Clamp100(data[1] & 0x7F);

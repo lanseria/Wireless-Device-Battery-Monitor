@@ -3,7 +3,7 @@ rem Builds WirelessBattery.exe with MinGW-w64 (g++ and windres on PATH).
 setlocal
 cd /d "%~dp0"
 if not exist build mkdir build
-windres -i res\app.rc -o build\app_res.o --include-dir res || exit /b 1
+windres -c 65001 -i res\app.rc -o build\app_res.o --include-dir res || exit /b 1
 g++ -std=c++17 -Os -municode -mwindows -static -s -ffunction-sections -fdata-sections -Wl,--gc-sections ^
     -D_WIN32_WINNT=0x0A00 -DWINVER=0x0A00 -Wall -Wno-missing-field-initializers ^
     src\main.cpp src\devices.cpp src\widget.cpp src\hid.cpp ^

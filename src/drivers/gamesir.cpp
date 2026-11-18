@@ -41,7 +41,7 @@ void PollGameSir(PollContext& ctx) {
             s.key = L"gamesir:" + Hex4(pid);
             s.name = L"GameSir Nova";
             s.kind = DeviceKind::Gamepad;
-            s.via = pid == 0x1098 ? L"2.4 GHz receiver" : L"USB cable";
+            s.via = pid == 0x1098 ? L"2.4G 接收器" : L"USB 线缆";
             if (r[18] == 0xFF) s.charging = true;  // percent stays -1: the last known value is kept
             else s.percent = r[18];
             ctx.Add(s, vid, pid);

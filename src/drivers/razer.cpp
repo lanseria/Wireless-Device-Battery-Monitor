@@ -43,7 +43,7 @@ std::wstring CleanName(std::wstring n) {
         size_t l = wcslen(suffix);
         if (n.size() > l && n.compare(n.size() - l, l, suffix) == 0) n = n.substr(0, n.size() - l);
     }
-    if (n.empty()) n = L"Razer device";
+    if (n.empty()) n = L"Razer 设备";
     return n;
 }
 
@@ -116,7 +116,7 @@ void PollRazer(PollContext& ctx) {
             s.name = CleanName(HidProduct(*c));
             s.kind = Kind(ctx.colls, vid, pid);
             if (s.kind == DeviceKind::Other) s.kind = GuessKind(s.name);
-            s.via = L"Razer receiver";
+            s.via = L"Razer 接收器";
             if (res == Rz::Offline) {
                 s.connected = false;
             } else {

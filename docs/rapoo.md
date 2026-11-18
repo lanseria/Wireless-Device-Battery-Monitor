@@ -1,129 +1,118 @@
-# Rapoo mouse battery support
+# 雷柏鼠标电量支持
 
-## Why the original program missed the mouse
+## 为什么原程序读不到这只鼠标
 
-`PollAllDevices()` enumerates Windows HID top-level collections once per refresh. Each vendor
-driver recognises a protocol, adds a `DeviceStatus`, and claims its VID/PID so the generic drivers
-do not add it again. The UI already handles percentage, charging, and the last reading while asleep.
+`PollAllDevices()` 每次刷新时枚举一次 Windows HID 顶层集合。每个厂商驱动识别自己的协议，
+添加一条 `DeviceStatus`，并认领其 VID/PID，这样通用驱动就不会重复添加。UI 已经能处理
+百分比、充电状态以及休眠时的最后读数。
 
-There was no Rapoo driver. The VT3 Max Gen 2 sends its battery in a vendor-defined input report,
-not the standard HID Battery Strength usage or a Windows Bluetooth battery property. The existing
-generic HID/Bluetooth fallbacks therefore cannot decode its USB receiver.
+之前没有雷柏驱动。VT3 Max Gen 2 通过厂商自定义输入报告发送电量，既不是标准 HID
+Battery Strength 用法，也不是 Windows 的蓝牙电量属性。因此现有的通用 HID/蓝牙兜底
+无法解析它的 USB 接收器。
 
-## Observed hardware and packets
+## 实测硬件与数据包
 
-Tested on Windows with the owner's VT3 Max Gen 2 on 2026-11-16:
+2026-11-16 在 Windows 上用机主的 VT3 Max Gen 2 实测：
 
-| Connection | VID:PID | Interface | Usage page:usage | Input / output size |
+| 连接方式 | VID:PID | 接口 | Usage page:usage | 输入/输出长度 |
 |---|---|---|---|---|
-| 2.4 GHz receiver | `24AE:1417` | 1 | `FF00:0002` | 19 / 19 bytes |
-| USB cable | `24AE:4617` | 1 | `FF00:0002` | 19 / 19 bytes |
+| 2.4 GHz 接收器 | `24AE:1417` | 1 | `FF00:0002` | 19 / 19 字节 |
+| USB 线缆 | `24AE:4617` | 1 | `FF00:0002` | 19 / 19 字节 |
 
-Both identify themselves as `Rapoo Gaming Device`. The other collections include standard mouse,
-keyboard and media inputs, vendor configuration collections, and a 513-byte firmware interface.
-The battery driver only opens `FF00:0002` with a recognised input size. It never opens the firmware
-interface and never sends an output report, feature report, handshake, or configuration command.
+两者都把自身标识为 `Rapoo Gaming Device`。其他集合包括标准鼠标、键盘和媒体键输入、
+厂商配置集合，以及一个 513 字节的固件接口。电量驱动只打开具有已识别输入长度的
+`FF00:0002` 集合。它从不打开固件接口，也从不发送输出报告、特性报告、握手或配置命令。
 
-Captured wireless report, including report ID:
+抓到的无线报告（含报告 ID）：
 
 ```text
 07 20 03 20 03 20 03 01 19 00 04 84 00 17 46 00 02 03 BC
 ```
 
-Captured cable/charging report:
+抓到的线缆/充电中报告：
 
 ```text
 07 22 03 20 03 20 03 02 19 00 04 84 00 17 46 00 02 03 00
 ```
 
-Offsets below count the report ID as byte zero, matching this project's `HidDev::Read()`:
+下表偏移量把报告 ID 计为第 0 字节，与本项目的 `HidDev::Read()` 一致：
 
-| Byte(s) | Meaning | Example |
+| 字节 | 含义 | 示例 |
 |---|---|---|
-| 0 | Report ID | `07` |
-| 1 low nibble | Connection: 0 receiver, 1 Bluetooth, 2 cable | `20` / `22` |
-| 1 high nibble | Sensor information; not part of the connection type | `2` |
-| 2 | Current DPI gear | `03` |
-| 3–4, 5–6 | X/Y DPI, little endian | `0320` = 800 |
-| 7 | Battery state: 0 invalid, 1 discharging, 2 charging | `01` / `02` |
-| 8 | Battery percentage, 0–100 | `19` = 25% |
-| 13–14 | Mouse product ID, little endian, when present | `4617` |
+| 0 | 报告 ID | `07` |
+| 1 低 4 位 | 连接方式：0 接收器，1 蓝牙，2 线缆 | `20` / `22` |
+| 1 高 4 位 | 传感器信息；与连接类型无关 | `2` |
+| 2 | 当前 DPI 档位 | `03` |
+| 3–4、5–6 | X/Y DPI，小端序 | `0320` = 800 |
+| 7 | 电池状态：0 无效，1 放电中，2 充电中 | `01` / `02` |
+| 8 | 电池百分比，0–100 | `19` = 25% |
+| 13–14 | 鼠标 product ID（存在时），小端序 | `4617` |
 
-The live receiver capture reported `25%`, and the complete application subsequently returned
-`27%, charging` over the cable. The parser test includes the actual wireless capture. Charging and cable connectivity
-were also verified against live hardware; these are not inferred just from a USB device being present.
-After the owner disconnected the cable and reconnected the receiver, the final executable returned
-`52%` over `2.4 GHz receiver`, without the charging flag, and retained the same `rapoo:4617` key.
-This also verifies the cable-to-receiver transition against live hardware.
+实时接收器抓包报告 `25%`，完整程序随后通过线缆返回 `27%, charging`（27%，充电中）。
+解析器测试包含了实际的无线抓包。充电状态和线缆连接也都通过真实硬件验证过，
+并非仅凭"USB 设备存在"推断。机主拔掉线缆、重新插上接收器后，最终的可执行程序经
+`2.4 GHz 接收器` 返回 `52%`，无充电标志，并保持相同的 `rapoo:4617` 键。
+这也在线验证了线缆到接收器的切换。
 
-## Other Rapoo mice
+## 其他雷柏鼠标
 
-The official Rapoo Hub uses this `07` layout for its Nordic 54L mouse driver. Its manifests
-list VT0, VT1, VT2, VT3, VT3S, VT7, VT9 and additional variants. Inspection of the current bundle
-identified 69 VT variants using `VT_nrf54L`; this is evidence of a shared protocol, not 69 hardware
-validations or a claim to cover most of the entire Rapoo catalog. Support is selected by Rapoo VID,
-the dedicated collection, input length, and a valid status report, so an unlisted model on the same
-protocol can still report its battery. A small name table covers common models; others retain their
-HID product name or show `Rapoo wireless mouse`.
+雷柏官方 Hub 的 Nordic 54L 鼠标驱动使用同样的 `07` 布局。其 manifest 列出了 VT0、VT1、
+VT2、VT3、VT3S、VT7、VT9 及更多变体。检查当前的程序包发现了 69 个使用 `VT_nrf54L` 的
+VT 变体——这是共享协议的证据，但不是 69 次硬件验证，也不代表覆盖了雷柏产品目录的大半。
+支持判定依据雷柏 VID、专用集合、输入长度和有效的状态报告，所以同一协议下未列出的型号
+仍然可以报告电量。一个小型名称表覆盖常见型号；其他型号保留其 HID 产品名，或显示
+`Rapoo 无线鼠标`。
 
-Product names and IDs vary across generations and regions. The tested `1417/4617` pair is called
-`VT3 MAX` in the current official manifest; the owner identifies it as VT3 Max Gen 2. The current
-manifest's separate `VT3 MAX V2` has IDs `1B06/4B06`. Community tables assigning `1417` to VT9 Pro
-must not be used as the sole basis for naming or detecting this device.
+产品名和 ID 在不同代次和地区间各不相同。实测的 `1417/4617` 在当前官方 manifest 中叫
+`VT3 MAX`；机主确认它是 VT3 Max Gen 2。当前 manifest 里另一个独立的 `VT3 MAX V2`
+的 ID 是 `1B06/4B06`。社区资料把 `1417` 标为 VT9 Pro，不可作为命名或识别此设备的唯一依据。
 
-Older VT firmware, documented for VT3 Pro (`1215/4415`), instead pushes a 7-byte report on the same
-`FF00:0002` usage:
+旧款 VT 固件（针对 VT3 Pro `1215/4415` 有文档）则在同一个 `FF00:0002` 用法上推送
+7 字节报告：
 
 ```text
 BB B0 [mode] [DPI low] [DPI high] [battery state] [percentage]
 ```
 
-For this legacy format, states 1/2 mean discharging/charging. A charging percentage of `7F` means
-unknown and is preserved as unknown. Transition state 0, unrelated `BC` reports, malformed packets,
-and percentages above 100 are ignored. Legacy support has automated coverage, but has not been
-verified with a physical legacy mouse here. This interpretation is restricted to product IDs
-`1215/4415` and their 7-byte input collection. The Nordic profile never interprets `BB` packets.
+对这个旧格式，状态 1/2 表示放电/充电。充电时百分比 `7F` 表示未知，会按未知保留。
+过渡状态 0、无关的 `BC` 报告、畸形数据包以及超过 100 的百分比都会被忽略。旧格式支持
+有自动化测试覆盖，但尚未用实体旧款鼠标验证。此解释仅限 product ID `1215/4415`
+及其 7 字节输入集合。Nordic 配置绝不解析 `BB` 数据包。
 
-This does **not** establish support for every Rapoo device. CH584 models such as VT1 SE and VT7 SE
-use report `08` in the official driver and are not supported by this decoder. Other Telink revisions use a different
-interpretation of the `BB` flags, some office models use active battery queries, and Bluetooth models
-may expose only the Windows battery property. These remain with the existing fallbacks or need a
-separate verified implementation. Do not send guessed queries to them.
+这**并不**意味着支持所有雷柏设备。VT1 SE、VT7 SE 等 CH584 型号在官方驱动中使用报告
+`08`，不受本解析器支持。其他 Telink 固件版本对 `BB` 标志位的解释不同，部分办公型号使用
+主动电量查询，蓝牙型号可能只暴露 Windows 电量属性。这些仍交给现有兜底处理，或需要
+单独的经过验证的实现。不要向它们发送猜测出来的查询。
 
-## Polling and identity
+## 轮询与身份
 
-- Reading is passive. The deadline is 4 seconds per matching collection, allowing a documented
-  legacy push interval of roughly 3.2 seconds. Unrelated packets do not restart that deadline.
-- No queued status is flushed. Each refresh opens a fresh handle and closes it after reading.
-- The embedded mouse PID, or a known cable/receiver pair for legacy devices, gives the same UI key
-  across cable changes. Cable and receiver readings are merged into one entry, preferring the cable's
-  state while preserving a valid receiver percentage if the cable reports an unknown level.
-- A timeout does not invent a percentage or claim the device. After a successful reading, the
-  existing UI can retain that reading, dimmed, for 30 minutes of silence.
-- The program's existing VID/PID-based identity model cannot distinguish multiple identical mice
-  with the same model ID. Physical simultaneous cable/receiver operation was not tested; merging
-  both inputs is covered by the simulated transport test.
+- 读取是被动的。每个匹配集合的截止时间为 4 秒，以覆盖文档标明的约 3.2 秒旧格式推送间隔。
+  无关数据包不会重置该截止时间。
+- 不冲掉队列中的状态。每次刷新打开新句柄，读取后关闭。
+- 内嵌的鼠标 PID，或旧款设备的已知线缆/接收器 ID 对，保证了跨线缆切换的同一 UI 键。
+  线缆和接收器的读数合并为一条记录：优先采用线缆的状态，同时当线缆报告未知电量时
+  保留接收器的有效百分比。
+- 超时不会编造百分比，也不会认领设备。读取成功后，现有 UI 可以把该读数变暗保留 30 分钟。
+- 程序现有的基于 VID/PID 的身份模型无法区分同型号的多只相同鼠标。线缆/接收器同时使用
+  的场景未实测；两者读数的合并逻辑由模拟传输测试覆盖。
 
-## Validation
+## 验证
 
-`make test` runs a portable decoder test and a Windows driver test with simulated HID responses.
-Coverage includes the actual capture, 0% and 100%, charging, missing levels, invalid/truncated frames,
-unsupported collections/vendors, protocol-profile isolation, timeouts, stable keys, and cable/receiver
-deduplication without discarding a known percentage.
+`make test` 运行一个可移植的解析器测试和一个使用模拟 HID 应答的 Windows 驱动测试。
+覆盖范围包括：实际抓包、0% 和 100%、充电中、缺失电量、无效/截断帧、不支持的集合/厂商、
+协议配置隔离、超时、稳定键，以及不丢弃已知百分比的线缆/接收器去重。
 
-The full application was built locally with MSVC C++17 and the Windows SDK, and `--list` / `--dump`
-were run against the actual mouse. The maintained MinGW build includes `rapoo.cpp` in `build.bat`;
-the Makefile discovers it automatically. MinGW itself was not installed in the test environment.
+完整程序曾在本地用 MSVC C++17 和 Windows SDK 构建，并对实际鼠标运行了 `--list` /
+`--dump`。维护中的 MinGW 构建已把 `rapoo.cpp` 加入 `build.bat`；Makefile 会自动发现它。
+测试环境中没有安装 MinGW 本身。
 
-## Protocol sources
+## 协议来源
 
-- [Official Rapoo Hub](https://hub.rapoo.cn/), inspected 2026-11-16: bundled
-  [JavaScript driver and manifests](https://hid.rapoo.cn/AHUB_WEB/dist/assets/js/index-exv-sdE5.js).
-  Relevant decoders are `py`/`Hk` for `VT_nrf54L` and `qM`/`QM` for connection and battery-state
-  meanings. The separate `VT_CH584` handler consumes report `08` and is outside this implementation.
-  Minified names may change on future releases.
-- [Device-Battery-Info: RapooProtocol.cs](https://github.com/PyFlat/Device-Battery-Info/blob/4553297903ecfb20e55116014b8ec437deaf640d/src/DeviceBatteryInfo/Sources/Rapoo/RapooProtocol.cs),
-  for legacy VT3 Pro reports, charging state and the unknown-level sentinel.
+- [雷柏官方 Hub](https://hub.rapoo.cn/)，检查于 2026-11-16：随附的
+  [JavaScript 驱动与 manifest](https://hid.rapoo.cn/AHUB_WEB/dist/assets/js/index-exv-sdE5.js)。
+  相关解析器是 `VT_nrf54L` 的 `py`/`Hk`，以及连接与电池状态含义的 `qM`/`QM`。独立的
+  `VT_CH584` 处理器消费报告 `08`，不在本实现范围内。压缩后的名称在后续版本中可能变化。
+- [Device-Battery-Info: RapooProtocol.cs](https://github.com/PyFlat/Device-Battery-Info/blob/4553297903ecfb20e55116014b8ec437deaf640d/src/DeviceBatteryInfo/Sources/Rapoo/RapooProtocol.cs)：
+  旧款 VT3 Pro 报告、充电状态和未知电量哨兵值。
 - [ClickSync: protocol_api_rapoo.js](https://github.com/Nuitfanee/ClickSync/blob/3a945428b25bf6b2db0e8750f819666caff9cda5/src/protocols/protocol_api_rapoo.js)
-  independently corroborates passive `07` status broadcasts and the battery offset. Its parser
-  clamps invalid percentages; this implementation rejects them instead.
+  独立佐证了被动的 `07` 状态广播和电量偏移。其解析器会钳制无效百分比；本实现则直接拒绝。

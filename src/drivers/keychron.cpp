@@ -19,7 +19,7 @@ void SetChecksum(std::vector<BYTE>& payload) {  // payload = 64 bytes without th
 }
 
 std::wstring CleanName(std::wstring n) {
-    if (n.empty() || n.find(L"Link") != std::wstring::npos || n.find(L"Receiver") != std::wstring::npos) return L"Keychron mouse";
+    if (n.empty() || n.find(L"Link") != std::wstring::npos || n.find(L"Receiver") != std::wstring::npos) return L"Keychron 鼠标";
     return n;
 }
 
@@ -74,7 +74,7 @@ void PollKeychron(PollContext& ctx) {
             s.key = L"keychron:" + Hex4(pid);
             s.name = CleanName(HidProduct(*c));
             s.kind = DeviceKind::Mouse;
-            s.via = wireless ? L"2.4 GHz receiver" : L"USB cable";
+            s.via = wireless ? L"2.4G 接收器" : L"USB 线缆";
             s.percent = percent;
             s.charging = charging;
             ctx.Add(s, vid, pid);

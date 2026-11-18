@@ -65,10 +65,10 @@ void PollRongyuan(PollContext& ctx) {
                 DeviceStatus s;
                 s.key = L"rongyuan:" + Hex4(vid) + L":" + Hex4(pid) + (keyboard ? L":kb" : L":ms");
                 if (vid == 0x3151 && pid == 0x402D && !keyboard) s.name = L"Attack Shark R3";
-                else if (generic) s.name = keyboard ? L"Wireless keyboard" : L"Wireless mouse";
+                else if (generic) s.name = keyboard ? L"无线键盘" : L"无线鼠标";
                 else s.name = product;
                 s.kind = keyboard ? DeviceKind::Keyboard : DeviceKind::Mouse;
-                s.via = L"2.4 GHz receiver";
+                s.via = L"2.4G 接收器";
                 if (level >= 1 && level <= 100) s.percent = level;
                 ctx.out.push_back(s);
                 any = true;

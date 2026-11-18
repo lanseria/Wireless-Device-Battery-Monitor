@@ -1,23 +1,22 @@
-# Contributing
+# 参与贡献
 
-## Reporting whether a device works
+## 反馈某设备是否能用
 
-Most drivers were written from protocol documentation and could not be tested on every model.
-Please open an issue with:
+大多数驱动是根据协议文档编写的，无法在每种型号上测试。请提交 issue 并附上：
 
-- the device name, and whether it is connected by receiver, cable or Bluetooth
-- the output of `WirelessBattery.exe --list`
-- the output of `WirelessBattery.exe --dump`
-- what the vendor's own software shows as the battery level
+- 设备名称，以及它通过接收器、线缆还是蓝牙连接
+- `WirelessBattery.exe --list` 的输出
+- `WirelessBattery.exe --dump` 的输出
+- 厂商自家软件显示的电量
 
-## Adding a device
+## 添加新设备
 
-1. Run `WirelessBattery.exe --dump` and find your device's vendor and product IDs, and the
-   vendor-defined collections (usage page `FFxx`) with their report sizes.
-2. Find the battery protocol. Good places to look: HeadsetControl, OpenRazer, Solaar, rivalcfg,
-   OpenRGB, OpenLinkHub, or a USB capture of the vendor software (Wireshark + USBPcap).
-3. If the vendor already has a driver in `src/drivers/`, add the product ID (and any differences) there.
-   Otherwise create `src/drivers/<vendor>.cpp`:
+1. 运行 `WirelessBattery.exe --dump`，找到设备的 vendor/product ID，以及厂商自定义集合
+   （usage page `FFxx`）及其报告长度。
+2. 找到电量协议。推荐去处：HeadsetControl、OpenRazer、Solaar、rivalcfg、OpenRGB、
+   OpenLinkHub，或对厂商软件做 USB 抓包（Wireshark + USBPcap）。
+3. 如果 `src/drivers/` 里已有该厂商的驱动，把 product ID（以及差异部分）加进去。
+   否则新建 `src/drivers/<vendor>.cpp`：
 
    ```cpp
    #include "drivers.h"
@@ -33,7 +32,7 @@ Please open an issue with:
                s.key = L"acme:" + Hex4(pid);
                s.name = HidProduct(*c);
                s.kind = DeviceKind::Mouse;
-               s.via = L"2.4 GHz receiver";
+               s.via = L"2.4G 接收器";
                s.percent = Clamp100(r[2]);
                ctx.Add(s, vid, pid);
                break;
@@ -42,32 +41,30 @@ Please open an issue with:
    }
    ```
 
-4. Declare the function in `src/drivers/drivers.h`, call it from `PollAllDevices()` in
-   `src/devices.cpp` (before the generic fallbacks), and add the file to `build.bat`.
-   The `Makefile` picks it up automatically.
-5. Update the device table in `README.md`.
+4. 在 `src/drivers/drivers.h` 中声明该函数，在 `src/devices.cpp` 的 `PollAllDevices()`
+   中调用（放在通用兜底之前），并把文件加入 `build.bat`。
+   `Makefile` 会自动收录新文件。
+5. 更新 `README.md` 中的设备表格。
 
-### Rules for drivers
+### 驱动编写规则
 
-- **Read-only:** only send requests that read state. Never change settings, lighting or modes.
-- **Exact matching:** only talk to devices you recognise by vendor and product ID, or by a
-  vendor-specific collection that is unique to the protocol.
-- **Always time out:** a missing device must not stall the poll for more than about a second.
-  Passive protocols may need longer to cover a documented push interval (for example, Delux and
-  Rapoo). Keep a single absolute deadline of at most 4 seconds per matching collection, do not
-  restart it for unrelated reports, and document why the exception is needed.
-- **Credit sources:** cite where the protocol comes from in a comment at the top of the file.
+- **只读：** 只发送读取状态的请求。绝不修改设置、灯光或模式。
+- **精确匹配：** 只与你能通过 vendor/product ID、或该协议独有的厂商自定义集合识别的设备通信。
+- **必须超时：** 缺失的设备不能让轮询卡住超过约一秒。被动协议可能需要更长时间来覆盖文档标明的
+  推送间隔（例如 Delux 和雷柏）。每个匹配集合保持最多 4 秒的单一绝对截止时间，不要因为无关
+  报告而重置它，并在注释中说明为什么需要这个例外。
+- **注明出处：** 在文件顶部的注释中写明协议来源。
 
-## Code style
+## 代码风格
 
-C++17, Win32 only, no third-party dependencies. Keep the binary small. Format roughly as the
-existing code does (4-space indent, 120-column lines).
+C++17，仅用 Win32，无第三方依赖。保持二进制体积小。格式大致遵循现有代码
+（4 空格缩进，120 列行宽）。
 
-## Automatic safety check
+## 自动安全检查
 
-Every pull request is scanned by the "PR safety check" for things this app should never do (network
-access, launching programs, reading keyboard/clipboard/screen, startup entries, binaries, build or
-release changes). A flag is not a rejection: just explain the flagged lines in the PR description.
+每个 pull request 都会经过"PR safety check"扫描，检查本应用绝不应做的事（网络访问、
+启动程序、读取键盘/剪贴板/屏幕、自启动项、二进制文件、构建或 release 变更）。
+被标记不等于被拒绝：只需在 PR 描述中解释被标记的行即可。
 
-Using AI tools is fine, but please remove `Co-authored-by` lines that credit them (for example
-`Co-authored-by: Claude ...`) from your commit messages. The check fails while they are present.
+可以使用 AI 工具，但请从提交信息中移除给 AI 署名的 `Co-authored-by` 行（例如
+`Co-authored-by: Claude ...`）。只要这些行还在，检查就会失败。

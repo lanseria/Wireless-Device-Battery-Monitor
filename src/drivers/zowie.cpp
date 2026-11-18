@@ -32,7 +32,7 @@ bool PollCw(PollContext& ctx, USHORT pid) {
         s.key = L"zowie:" + Hex4(pid);
         s.name = L"ZOWIE EC-CW";
         s.kind = DeviceKind::Mouse;
-        s.via = pid == 0x8005 ? L"USB cable" : L"2.4 GHz receiver";
+        s.via = pid == 0x8005 ? L"USB 线缆" : L"2.4G 接收器";
         s.charging = pid == 0x8005;
         if (mv == 0) {
             s.connected = false;
@@ -68,9 +68,9 @@ bool PollDw(PollContext& ctx, USHORT pid) {
     DeviceStatus s;
     s.key = L"zowie:" + Hex4(pid);
     s.name = HidProduct(*cmd[0]);
-    if (s.name.empty() || s.name.find(L"Receiver") != std::wstring::npos) s.name = L"ZOWIE DW mouse";
+    if (s.name.empty() || s.name.find(L"Receiver") != std::wstring::npos) s.name = L"ZOWIE DW 鼠标";
     s.kind = DeviceKind::Mouse;
-    s.via = cable ? L"USB cable" : L"2.4 GHz receiver";
+    s.via = cable ? L"USB 线缆" : L"2.4G 接收器";
     if (mv == 0) {
         s.connected = false;
     } else {

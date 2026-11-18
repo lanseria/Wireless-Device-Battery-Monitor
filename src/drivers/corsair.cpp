@@ -33,9 +33,9 @@ bool PollVoid(const HidColl& c, DeviceStatus& s) {
     BYTE st = r[4];
     s.key = L"corsair:" + Hex4(c.pid);
     s.name = HidProduct(c);
-    if (s.name.empty()) s.name = L"Corsair wireless headset";
+    if (s.name.empty()) s.name = L"Corsair 无线耳机";
     s.kind = DeviceKind::Headset;
-    s.via = L"2.4 GHz receiver";
+    s.via = L"2.4G 接收器";
     s.connected = st != 0;
     s.charging = st == 4 || st == 5;
     if (st == 1 || st == 2 || s.charging) s.percent = Clamp100(r[2] & 0x7F);
@@ -100,10 +100,10 @@ void PollCorsair(PollContext& ctx) {
                 if (!ok || level > 1000) continue;
                 DeviceStatus s;
                 s.key = L"corsair:" + Hex4(pid) + L":" + std::to_wstring(target);
-                s.name = product.empty() ? L"Corsair wireless device" : product;
+                s.name = product.empty() ? L"Corsair 无线设备" : product;
                 s.kind = GuessKind(s.name);
                 if (s.kind == DeviceKind::Other) s.kind = KindFromCollections(ctx.colls, vid, pid);
-                s.via = target == 0x08 ? L"USB / Bluetooth" : L"Corsair receiver";
+                s.via = target == 0x08 ? L"USB / 蓝牙" : L"Corsair 接收器";
                 s.percent = Clamp100((int)(level + 5) / 10);
                 unsigned charge = 0;
                 if (b.Get(target, 0x10, charge)) s.charging = charge == 1 || charge == 3;

@@ -78,10 +78,10 @@ void PollLamzu(PollContext& ctx) {
                 DeviceStatus s;
                 s.key = L"lamzu:" + Hex4(vid) + L":" + Hex4(pid);
                 const wchar_t* name = ModelName(vid, pid);
-                s.name = name ? name : L"LAMZU wireless mouse";
+                s.name = name ? name : L"LAMZU 无线鼠标";
                 s.kind = DeviceKind::Mouse;
                 bool cable = IsCable(vid, pid);
-                s.via = cable ? L"USB cable" : L"2.4 GHz receiver";
+                s.via = cable ? L"USB 线缆" : L"2.4G 接收器";
                 s.connected = pct > 0 || cable;  // 0 from a dongle = mouse off or out of range
                 if (pct > 0) s.percent = pct;
                 s.charging = chg == 1;

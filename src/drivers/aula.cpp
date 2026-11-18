@@ -54,9 +54,9 @@ void PollAula(PollContext& ctx) {
             if (level < 1 || level > 100) continue;
             DeviceStatus s;
             s.key = L"aula:" + Hex4(vid) + L":" + Hex4(pid);
-            s.name = L"AULA wireless keyboard";
+            s.name = L"AULA 无线键盘";
             s.kind = DeviceKind::Keyboard;
-            s.via = L"2.4 GHz receiver";
+            s.via = L"2.4G 接收器";
             s.percent = level;
             s.charging = r[6] == 0x10;
             ctx.Add(s, vid, pid);

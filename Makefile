@@ -18,7 +18,7 @@ build/%.o: src/%.cpp $(wildcard src/*.h src/drivers/*.h)
 
 build/app_res.o: res/app.rc res/app.manifest res/app.ico
 	@mkdir -p build
-	$(WINDRES) -i $< -o $@ --include-dir res
+	$(WINDRES) -c 65001 -i $< -o $@ --include-dir res
 
 clean:
 	rm -rf build WirelessBattery.exe

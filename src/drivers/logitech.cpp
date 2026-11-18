@@ -121,7 +121,7 @@ bool ReadBattery20(Hidpp& h, BYTE idx, USHORT pid, DeviceStatus& s) {
                 s.percent = soc;
             } else if (level) {
                 s.percent = (level & 8) ? 100 : (level & 4) ? 60 : (level & 2) ? 20 : 5;
-                s.levelText = (level & 8) ? L"Full" : (level & 4) ? L"Good" : (level & 2) ? L"Low" : L"Critical";
+                s.levelText = (level & 8) ? L"满电" : (level & 4) ? L"良好" : (level & 2) ? L"偏低" : L"极低";
             }
             s.charging = st == 1 || st == 2 || st == 3;
             return true;
@@ -191,7 +191,7 @@ bool ReadBattery10(Hidpp& h, BYTE idx, DeviceStatus& s) {
     if (h.Request(idx, 0x81, 0x07, {}, p, err, true) == 1 && p.size() >= 2 && p[0]) {
         static const int pct[] = { 0, 5, 10, 20, 35, 50, 75, 100 };
         s.percent = pct[p[0] > 7 ? 7 : p[0]];
-        s.levelText = p[0] >= 7 ? L"Full" : p[0] >= 5 ? L"Good" : p[0] >= 3 ? L"Low" : L"Critical";
+        s.levelText = p[0] >= 7 ? L"满电" : p[0] >= 5 ? L"良好" : p[0] >= 3 ? L"偏低" : L"极低";
         s.charging = p[1] >= 0x21 && p[1] <= 0x26;
         return true;
     }
@@ -227,8 +227,8 @@ void PollLogitech(PollContext& ctx) {
         for (BYTE idx : indices) {
             DeviceStatus s;
             s.key = L"logi:" + Hex4(pid) + L":" + std::to_wstring(idx);
-            s.name = (idx == 0xFF && !product.empty()) ? product : L"Logitech wireless device";
-            s.via = idx == 0xFF ? L"USB / Bluetooth" : L"Logitech receiver";
+            s.name = (idx == 0xFF && !product.empty()) ? product : L"Logitech 无线设备";
+            s.via = idx == 0xFF ? L"USB / 蓝牙" : L"Logitech 接收器";
             s.graceSec = idx == 0xFF ? 0 : 1800;  // receiver devices drop off the link while sleeping
             s.kind = GuessKind(s.name);
 

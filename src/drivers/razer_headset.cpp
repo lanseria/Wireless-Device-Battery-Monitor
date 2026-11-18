@@ -67,7 +67,7 @@ void PollRazerHeadsets(PollContext& ctx) {
         s.key = L"blackshark:" + Hex4(pid);
         s.name = Name(pid);
         s.kind = DeviceKind::Headset;
-        s.via = L"2.4 GHz receiver";
+        s.via = L"2.4G 接收器";
         s.percent = r[13];
         s.charging = r[14] != 0;
         cache = { GetTickCount64(), s, true };

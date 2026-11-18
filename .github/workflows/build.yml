@@ -5,6 +5,13 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  # 手动触发：Actions 页面点 "Run workflow"，可填版本号（留空为 0.0.0）
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "版本号（如 1.0.0，留空则为 0.0.0）"
+        required: false
+        default: ""
 
 # Read-only by default: builds of pull requests cannot change the repository or releases.
 permissions:
@@ -36,8 +43,10 @@ jobs:
 
       - name: Build installer and portable zip
         shell: pwsh
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
         run: |
-          $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } else { '0.0.0' }
+          $version = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } elseif ($env:VERSION_INPUT) { $env:VERSION_INPUT } else { '0.0.0' }
           ./installer/build-installer.ps1 -Version $version
 
       - name: Fetch HeadsetControl source (GPL corresponding source for the bundled binary)

@@ -45,7 +45,7 @@ void PollMotospeed(PollContext& ctx) {
             s.name = L"Motospeed X6";
             s.kind = DeviceKind::Mouse;
             if (pid == 0xFFF1) {  // plugged in: charging, no battery reading over the cable
-                s.via = L"USB cable";
+                s.via = L"USB 线缆";
                 s.charging = true;
                 ctx.Add(s, 0x0BDA, pid);
                 break;
@@ -57,7 +57,7 @@ void PollMotospeed(PollContext& ctx) {
             std::vector<BYTE> r;
             if (!ReadUntil(d, r, 1500, [](const std::vector<BYTE>& r) { return r.size() > 20 && r[0] == 0xB4; })) continue;
             int raw = r[20];
-            s.via = L"2.4 GHz receiver";
+            s.via = L"2.4G 接收器";
             s.charging = raw >= 128;
             s.percent = Clamp100(s.charging ? raw - 128 : raw);
             ctx.Add(s, 0x0BDA, pid);
@@ -121,9 +121,9 @@ void PollXenta(PollContext& ctx) {
                 if (m.code == code) model = &m;
             DeviceStatus s;
             s.key = L"xenta:" + Hex4(pid);
-            s.name = model ? model->name : L"Wireless mouse";
+            s.name = model ? model->name : L"无线鼠标";
             s.kind = DeviceKind::Mouse;
-            s.via = cable ? L"USB cable" : L"2.4 GHz receiver";
+            s.via = cable ? L"USB 线缆" : L"2.4G 接收器";
             bool agreed = l.prev == l.last;
             if (cable || st == 0x02 || st == 0x03) {
                 s.charging = true;  // the level is frozen on external power
@@ -164,10 +164,10 @@ void PollAjazz(PollContext& ctx) {
                 s.key = L"ajazz:" + Hex4(vid) + L":" + Hex4(pid);
                 std::string model;
                 for (int i = 4; i < 8 && r[i] >= 0x20 && r[i] < 0x7F; i++) model += (char)r[i];
-                s.name = model.size() == 4 && model[0] == 'M' ? L"Ajazz AJ" + std::wstring(model.begin() + 1, model.end()) : L"Ajazz mouse";
+                s.name = model.size() == 4 && model[0] == 'M' ? L"Ajazz AJ" + std::wstring(model.begin() + 1, model.end()) : L"Ajazz 鼠标";
                 s.kind = DeviceKind::Mouse;
                 bool receiver = vid == 0x249A;
-                s.via = receiver ? L"2.4 GHz receiver" : L"USB cable";
+                s.via = receiver ? L"2.4G 接收器" : L"USB 线缆";
                 s.connected = !receiver || r[14] != 0;
                 s.charging = r[12] != 0;
                 if (s.connected) s.percent = r[13];
@@ -198,9 +198,9 @@ void PollAjazzAjSeries(PollContext& ctx) {
             DeviceStatus s;
             s.key = L"ajazzaj:" + Hex4(vid) + L":" + Hex4(pid);
             s.name = HidProduct(*c);
-            if (s.name.empty()) s.name = L"AJAZZ mouse";
+            if (s.name.empty()) s.name = L"AJAZZ 鼠标";
             s.kind = DeviceKind::Mouse;
-            s.via = L"2.4 GHz receiver";
+            s.via = L"2.4G 接收器";
             s.connected = pct > 0;  // 0 means the link is up but the mouse is off
             if (s.connected) s.percent = pct;
             ctx.Add(s, vid, pid);

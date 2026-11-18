@@ -94,7 +94,7 @@ void PollGenericHid(PollContext& ctx) {
         if (pct < 0) continue;
         DeviceStatus s;
         s.name = HidProduct(c);
-        if (s.name.empty()) s.name = L"Wireless device";
+        if (s.name.empty()) s.name = L"无线设备";
         s.key = L"hid:" + Hex4(c.vid) + L":" + Hex4(c.pid);
         s.via = L"HID";
         s.kind = KindFromCollections(ctx.colls, c.vid, c.pid);
@@ -165,12 +165,12 @@ void PollBluetooth(PollContext& ctx) {
         s.key = L"bt:" + cid;
         auto it = containerName.find(cid);
         s.name = (it != containerName.end() && !it->second.empty()) ? it->second : f.name;
-        if (s.name.empty()) s.name = L"Bluetooth device";
+        if (s.name.empty()) s.name = L"蓝牙设备";
         // Skip devices a vendor driver already reported over HID++ / Bragi on the same link.
         bool dup = false;
         for (auto& o : ctx.out) dup |= o.name == s.name;
         if (dup) continue;
-        s.via = L"Bluetooth";
+        s.via = L"蓝牙";
         s.percent = f.pct;
         auto cod = containerCod.find(cid);
         s.kind = cod != containerCod.end() ? KindFromClassOfDevice(cod->second) : DeviceKind::Other;

@@ -127,7 +127,7 @@ bool ReadModel(HidDev& d, const Model& m, DeviceStatus& s) {
     s.key = L"rog:" + Hex4(m.pid) + (m.kind == KB ? L":kb" : L":ms");
     s.name = m.name;
     s.kind = m.kind == KB ? DeviceKind::Keyboard : DeviceKind::Mouse;
-    s.via = m.reportId ? L"ROG Omni Receiver" : L"2.4 GHz receiver / USB";
+    s.via = m.reportId ? L"ROG Omni 接收器" : L"2.4G 接收器 / USB";
     if (res == Reply::Asleep) {
         s.asleep = true;
     } else if (m.kind == KB) {

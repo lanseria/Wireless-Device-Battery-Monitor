@@ -48,7 +48,7 @@ void PollCoolerMaster(PollContext& ctx) {
             s.key = L"coolermaster:" + Hex4(pid);
             s.name = ModelName(pid, r[2]);
             s.kind = DeviceKind::Mouse;
-            s.via = r[12] == 0 ? L"USB cable" : L"2.4 GHz receiver";
+            s.via = r[12] == 0 ? L"USB 线缆" : L"2.4G 接收器";
             if (r[10] >= 1 && r[10] <= 100) s.percent = r[10];
             s.charging = r[11] != 0;
             s.graceSec = 1800;

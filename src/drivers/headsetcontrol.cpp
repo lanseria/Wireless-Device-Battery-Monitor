@@ -183,7 +183,7 @@ std::vector<HscDevice> Parse(const std::string& text) {
         DeviceStatus& s = h.status;
         s.key = L"hsc:" + Hex4(h.vid) + L":" + Hex4(h.pid);
         const Json* name = d.get("device");
-        s.name = name && !name->str.empty() ? Widen(name->str) : L"Headset";
+        s.name = name && !name->str.empty() ? Widen(name->str) : L"耳机";
         s.kind = DeviceKind::Headset;
         s.via = L"HeadsetControl";
         s.charging = st == "BATTERY_CHARGING";

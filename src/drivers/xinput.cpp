@@ -74,7 +74,7 @@ int PollWgi(PollContext& ctx) {
             if (f > 0 && st != ABI::Windows::System::Power::BatteryStatus_NotPresent) {
                 DeviceStatus s;
                 s.key = L"xbox:" + Hex4(pid) + L":" + std::to_wstring(i);
-                s.name = L"Xbox controller";
+                s.name = L"Xbox 手柄";
                 IRawGameController2* raw2 = nullptr;
                 if (SUCCEEDED(raw->QueryInterface(__uuidof(IRawGameController2), (void**)&raw2)) && raw2) {
                     HSTRING dn = nullptr;
@@ -87,7 +87,7 @@ int PollWgi(PollContext& ctx) {
                     Release(raw2);
                 }
                 s.kind = DeviceKind::Gamepad;
-                s.via = L"Xbox Wireless / Bluetooth";
+                s.via = L"Xbox 无线 / 蓝牙";
                 s.percent = Clamp100(r * 100 / f);
                 s.charging = st == ABI::Windows::System::Power::BatteryStatus_Charging;
                 ctx.Add(s, vid, pid);
@@ -129,7 +129,7 @@ const XInputApi& LoadXInput() {
 void PollXInput(PollContext& ctx) {
     // An Xbox controller on Bluetooth may already be listed with a real percentage.
     bool btXbox = false;
-    for (auto& s : ctx.out) btXbox |= s.via == L"Bluetooth" && s.name.find(L"Xbox") != std::wstring::npos;
+    for (auto& s : ctx.out) btXbox |= s.via == L"蓝牙" && s.name.find(L"Xbox") != std::wstring::npos;
     int precise = btXbox ? 0 : PollWgi(ctx);
 
     const XInputApi& api = LoadXInput();
@@ -148,14 +148,14 @@ void PollXInput(PollContext& ctx) {
             if (type == BATTERY_DEVTYPE_HEADSET && bi.BatteryType == BATTERY_TYPE_UNKNOWN) continue;
             DeviceStatus s;
             s.key = L"xinput:" + std::to_wstring(user) + L":" + std::to_wstring(type);
-            s.name = type == BATTERY_DEVTYPE_GAMEPAD ? L"Xbox controller " + std::to_wstring(user + 1) : L"Xbox headset";
+            s.name = type == BATTERY_DEVTYPE_GAMEPAD ? L"Xbox 手柄 " + std::to_wstring(user + 1) : L"Xbox 耳机";
             s.kind = type == BATTERY_DEVTYPE_GAMEPAD ? DeviceKind::Gamepad : DeviceKind::Headset;
-            s.via = L"Xbox Wireless";
+            s.via = L"Xbox 无线连接";
             switch (bi.BatteryLevel) {
-                case BATTERY_LEVEL_EMPTY:  s.percent = 5;   s.levelText = L"Empty";  break;
-                case BATTERY_LEVEL_LOW:    s.percent = 25;  s.levelText = L"Low";    break;
-                case BATTERY_LEVEL_MEDIUM: s.percent = 60;  s.levelText = L"Medium"; break;
-                default:                   s.percent = 100; s.levelText = L"Full";   break;
+                case BATTERY_LEVEL_EMPTY:  s.percent = 5;   s.levelText = L"空电";  break;
+                case BATTERY_LEVEL_LOW:    s.percent = 25;  s.levelText = L"偏低";    break;
+                case BATTERY_LEVEL_MEDIUM: s.percent = 60;  s.levelText = L"中等"; break;
+                default:                   s.percent = 100; s.levelText = L"满电";   break;
             }
             ctx.out.push_back(s);
         }

@@ -57,7 +57,7 @@ void PollPlayStation(PollContext& ctx) {
         s.key = L"ps:" + Hex4(c.pid) + L":" + std::to_wstring(h);
         s.name = IsDs4(c.pid) ? L"DualShock 4" : c.pid == 0x0DF2 ? L"DualSense Edge" : L"DualSense";
         s.kind = DeviceKind::Gamepad;
-        s.via = bt ? L"Bluetooth" : (c.pid == 0x0BA0 ? L"Wireless adapter" : L"USB cable");
+        s.via = bt ? L"蓝牙" : (c.pid == 0x0BA0 ? L"无线适配器" : L"USB 线缆");
         s.percent = pct;
         s.charging = charging;
         ctx.out.push_back(s);

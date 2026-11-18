@@ -44,13 +44,13 @@ bool Query(HidDev& d, BYTE cmd, std::vector<BYTE>& r) {
 
 std::wstring CleanName(std::wstring n, USHORT vid, USHORT pid) {
     if (vid == 0x33E4) return GWolvesModelName(pid);
-    if (IsRedragon(vid, pid)) return L"Redragon wireless mouse";  // shared by several models
+    if (IsRedragon(vid, pid)) return L"Redragon 无线鼠标";  // shared by several models
     for (const wchar_t* suffix : { L" Dongle", L" Receiver", L" 2.4G", L" Wireless Receiver" }) {
         size_t l = wcslen(suffix);
         if (n.size() > l && n.compare(n.size() - l, l, suffix) == 0) n = n.substr(0, n.size() - l);
     }
     if (vid == 0x3770) return L"Hitscan Hyperlight";  // the receiver only calls itself "Hitscan USB Receiver"
-    if (n.empty()) n = vid == 0x373B ? L"ATK wireless mouse" : L"Wireless mouse";
+    if (n.empty()) n = vid == 0x373B ? L"ATK 无线鼠标" : L"无线鼠标";
     return n;
 }
 
@@ -87,7 +87,7 @@ void PollKysona(PollContext& ctx) {
                 s.name = CleanName(HidProduct(*c), vid, pid);
                 s.kind = KindFromCollections(ctx.colls, vid, pid);
                 if (s.kind == DeviceKind::Other) s.kind = DeviceKind::Mouse;
-                s.via = IsCable(vid, pid) ? L"USB cable" : L"2.4 GHz receiver";
+                s.via = IsCable(vid, pid) ? L"USB 线缆" : L"2.4G 接收器";
                 // A mouse plugged in for charging can show up twice (cable + dongle); keep one.
                 bool dup = false;
                 for (auto& n : seenNames) dup |= n == s.name;

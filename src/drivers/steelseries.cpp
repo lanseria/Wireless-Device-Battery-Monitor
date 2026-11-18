@@ -19,7 +19,7 @@ DeviceStatus Headset(USHORT pid, const wchar_t* name) {
     s.key = L"steelseries:" + Hex4(pid);
     s.name = name;
     s.kind = DeviceKind::Headset;
-    s.via = L"2.4 GHz receiver";
+    s.via = L"2.4G 接收器";
     return s;
 }
 
@@ -115,7 +115,7 @@ DeviceStatus Mouse(USHORT pid, const wchar_t* name, bool wired) {
     s.key = L"steelseries:" + Hex4(pid);
     s.name = name;
     s.kind = DeviceKind::Mouse;
-    s.via = wired ? L"USB cable" : L"2.4 GHz receiver";
+    s.via = wired ? L"USB 线缆" : L"2.4G 接收器";
     return s;
 }
 
@@ -161,7 +161,7 @@ bool RivalPro(HidDev& d, USHORT pid, DeviceStatus& s) {
     }
     if (r[2] > 100) return false;
     s = Mouse(pid, L"SteelSeries Rival Pro", false);
-    s.via = L"UWB base station";
+    s.via = L"UWB 基站";
     s.percent = r[2];
     return true;
 }

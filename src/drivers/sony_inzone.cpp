@@ -81,7 +81,7 @@ void PollSonyInzone(PollContext& ctx) {
             s.key = L"inzone:" + Hex4(m.pid);
             s.name = m.name;
             s.kind = DeviceKind::Headset;
-            s.via = L"2.4 GHz receiver";
+            s.via = L"2.4G 接收器";
             s.connected = !offline;
             s.percent = pct;
             s.charging = charging;
