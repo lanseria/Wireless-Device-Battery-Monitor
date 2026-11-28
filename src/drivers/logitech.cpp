@@ -213,17 +213,26 @@ void PollLogitech(PollContext& ctx) {
         std::wstring product = HidProduct(longs.empty() ? *shorts[0] : *longs[0]);
         bool isReceiver = product.find(L"Receiver") != std::wstring::npos || product.find(L"USB Receiver") != std::wstring::npos;
 
-        // A device answering a HID++ 2.0 ping at index 0xFF is connected directly (USB cable,
-        // Bluetooth, or a receiver-less headset); otherwise it is a receiver with paired devices.
+        // Pings a device index, retrying while the request times out. A single 400 ms attempt is not
+        // enough: a mouse that is being charged over its USB cable can miss the first ping, and the
+        // code below would then mistake it for a receiver.
         std::vector<BYTE> p;
         BYTE err = 0;
-        std::vector<BYTE> indices;
-        if (!isReceiver && h.Request(0xFF, 0x00, 0x10 | kSwId, { 0, 0, 0x5A }, p, err, false, 400) == 1 && p.size() >= 3 && p[0] >= 2)
-            indices = { 0xFF };
-        else
-            indices = { 1, 2, 3, 4, 5, 6 };
+        auto ping = [&](BYTE idx) {
+            for (int attempt = 0; attempt < 3; attempt++) {
+                int r = h.Request(idx, 0x00, 0x10 | kSwId, { 0, 0, 0x5A }, p, err, false, 600);
+                if (r != -1) return r;  // answered: a reply (1) or an error reply (0)
+            }
+            return -1;
+        };
+
+        // A device answering a HID++ 2.0 ping at index 0xFF is connected directly (USB cable,
+        // Bluetooth, or a receiver-less headset); otherwise it is a receiver with paired devices.
+        bool direct = !isReceiver && ping(0xFF) == 1 && p.size() >= 3 && p[0] >= 2;
+        std::vector<BYTE> indices = direct ? std::vector<BYTE>{ 0xFF } : std::vector<BYTE>{ 1, 2, 3, 4, 5, 6 };
 
         bool any = false;
+        size_t first = ctx.out.size();
         for (BYTE idx : indices) {
             DeviceStatus s;
             s.key = L"logi:" + Hex4(pid) + L":" + std::to_wstring(idx);
@@ -232,7 +241,7 @@ void PollLogitech(PollContext& ctx) {
             s.graceSec = idx == 0xFF ? 0 : 1800;  // receiver devices drop off the link while sleeping
             s.kind = GuessKind(s.name);
 
-            int r = h.Request(idx, 0x00, 0x10 | kSwId, { 0, 0, 0x5A }, p, err, false, 400);
+            int r = ping(idx);
             bool found = false;
             if (r == 1 && p.size() >= 3 && p[0] >= 2) {
                 ReadNameAndType20(h, idx, s);
@@ -245,6 +254,28 @@ void PollLogitech(PollContext& ctx) {
                 if (s.kind == DeviceKind::Other) s.kind = GuessKind(s.name);
                 ctx.out.push_back(s);
                 any = true;
+            }
+        }
+        // A directly attached device (USB cable / Bluetooth) answers on *every* index, not just
+        // 0xFF, so a missed ping turns one mouse into six identical entries that then sit on the
+        // taskbar for the receiver grace period. Fold such a run back into a single entry. Only for
+        // receiver-less hardware: two identical mice paired to one real receiver are legitimate.
+        size_t n = ctx.out.size() - first;
+        if (n > 1 && !isReceiver) {
+            const DeviceStatus& a = ctx.out[first];
+            bool same = true;
+            for (size_t i = 1; i < n && same; i++) {
+                const DeviceStatus& b = ctx.out[first + i];
+                same = b.name == a.name && b.percent == a.percent && b.charging == a.charging &&
+                       b.kind == a.kind && b.levelText == a.levelText && b.millivolts == a.millivolts;
+            }
+            if (same) {
+                DeviceStatus one = a;
+                one.key = L"logi:" + Hex4(pid) + L":0xFF";
+                one.via = L"USB / 蓝牙";
+                one.graceSec = 0;
+                ctx.out.resize(first);
+                ctx.out.push_back(one);
             }
         }
         if (any) ctx.Claim(vid, pid);
